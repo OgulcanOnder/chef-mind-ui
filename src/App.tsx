@@ -1,29 +1,60 @@
 import "./style/App.css";
 import Header from "./components/Header";
-import Category from "./components/CategorySection";
-import ProduceRecipes from "./components/ProduceRecipes";
-import { useState } from "react";
-import { Ingredient } from "./data/ingredients";
+import RecipeManager from "./components/RecipeManager";
+import RegisterPage from "./components/Register";
+import { BrowserRouter, Route, Routes, useNavigate } from "react-router-dom";
+import LoginPage from "./components/Login";
+import { useEffect } from "react";
+import { setNavigate } from "./service/navigationService";
+import ProtectedRoute from "./components/ProtectedRoute";
+import ForbiddenPage from "./pages/error/ForbiddenPage";
+import ServerErrorPage from "./pages/error/ServerErrorPage";
+import NotFoundPage from "./pages/error/NotFoundPage";
+
+const NavigateInjector = () => {
+  const nav = useNavigate();
+  useEffect(() => {
+    setNavigate(nav);
+  }, [nav]);
+  return null;
+};
 
 function App() {
-  const [selectedIngredients, setSelectedIngredients] = useState<Ingredient[]>([]);
-  const handleAdd = (ingredient: Ingredient) => {
-    setSelectedIngredients((prev) => (prev.find((i) => i.id === ingredient.id) ? prev : [...prev, ingredient]));
-  };
-  const handleRemove = (id: number) => {
-    setSelectedIngredients((prev) => prev.filter((i) => i.id !== id));
-  };
   return (
-    <>
+    <BrowserRouter>
+      <NavigateInjector />
       <Header />
-      <div className="app-contents">
-        <Category onAdd={handleAdd} />
-        <ProduceRecipes
-          selectedIngredients={selectedIngredients}
-          onRemove={handleRemove}
+      <Routes>
+        <Route
+          path="/register"
+          element={<RegisterPage />}
         />
-      </div>
-    </>
+
+        <Route
+          path="/login"
+          element={<LoginPage />}
+        />
+
+        <Route element={<ProtectedRoute />}>
+          <Route
+            path="/"
+            element={<RecipeManager />}
+          />
+        </Route>
+        <Route
+          path="/403"
+          element={<ForbiddenPage />}
+        />
+        <Route
+          path="/500"
+          element={<ServerErrorPage />}
+        />
+        <Route
+          path="*"
+          element={<NotFoundPage />}
+        />
+      </Routes>
+    </BrowserRouter>
   );
 }
 
